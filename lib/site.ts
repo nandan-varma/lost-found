@@ -1,13 +1,8 @@
 import "server-only";
 
-const DEFAULT_SITE_URL = "http://localhost:3000";
+import { getEnv } from "./env";
 
 export function getSiteUrl() {
-  const url = process.env.NEXT_PUBLIC_APP_URL?.trim();
-
-  if (!url) {
-    return DEFAULT_SITE_URL;
-  }
-
+  const url = getEnv("APP_URL").trim();
   return url.endsWith("/") ? url.slice(0, -1) : url;
 }

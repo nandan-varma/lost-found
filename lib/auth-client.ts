@@ -2,7 +2,10 @@ import { organizationClient } from "better-auth/client/plugins";
 import { createAuthClient } from "better-auth/react";
 
 export const authClient = createAuthClient({
-  baseURL: process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000",
+  baseURL:
+    typeof window === "undefined"
+      ? "http://localhost:3000"
+      : window.location.origin,
   fetchOptions: {
     onError: (context) => {
       const { response } = context;

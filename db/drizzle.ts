@@ -1,18 +1,11 @@
 import "server-only";
 
-import { neonConfig, Pool } from "@neondatabase/serverless";
-import { config } from "dotenv";
+import { env } from "cloudflare:workers";
 import { DefaultLogger } from "drizzle-orm/logger";
-import { drizzle } from "drizzle-orm/neon-serverless";
-import ws from "ws";
-import { getEnv } from "@/lib/env";
+import { drizzle } from "drizzle-orm/node-postgres";
+import { Client } from "pg";
+import { cache } from "react";
 import { schema } from "./schema";
-
-config({ path: ".env" });
-
-neonConfig.webSocketConstructor = ws;
-
-const pool = new Pool({ connectionString: getEnv("DATABASE_URL") });
 
 const COLORS = {
   blue: "\x1b[34m",
@@ -139,8 +132,14 @@ class PrettySqlLogger extends DefaultLogger {
   }
 }
 
-export const db = drizzle(pool, {
-  logger:
-    process.env.NODE_ENV === "development" ? new PrettySqlLogger() : false,
-  schema,
+export const getDb = cache(async () => {
+  const client = new Client({
+    connectionString: env.HYPERDRIVE.connectionString,
+  });
+  await client.connect();
+  return drizzle(client, {
+    logger:
+      process.env.NODE_ENV === "development" ? new PrettySqlLogger() : false,
+    schema,
+  });
 });

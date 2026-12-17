@@ -1,7 +1,7 @@
 "use server";
 
 import { and, eq } from "drizzle-orm";
-import { db } from "@/db/drizzle";
+import { getDb } from "@/db/drizzle";
 import { item, member } from "@/db/schema";
 import { getSession } from "@/lib/get-session";
 import { logger } from "@/lib/logger";
@@ -30,6 +30,7 @@ export const isOrgAdmin = async (
       return false;
     }
 
+    const db = await getDb();
     const membership = await db.query.member.findFirst({
       where: and(
         eq(member.organizationId, organizationId),
@@ -57,6 +58,7 @@ export const isOrgMember = async (
       return false;
     }
 
+    const db = await getDb();
     const membership = await db.query.member.findFirst({
       where: and(
         eq(member.organizationId, organizationId),
@@ -82,6 +84,7 @@ export const isItemOwnerOrAdmin = async (
       return false;
     }
 
+    const db = await getDb();
     const resolvedItemRecord =
       itemRecord ??
       (await db.query.item.findFirst({

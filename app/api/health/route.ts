@@ -1,10 +1,11 @@
 import { sql } from "drizzle-orm";
 import { NextResponse } from "next/server";
-import { db } from "@/db/drizzle";
+import { getDb } from "@/db/drizzle";
 import { logger } from "@/lib/logger";
 
 export async function GET() {
   try {
+    const db = await getDb();
     await db.execute(sql`select 1`);
 
     logger.info("health: ok");

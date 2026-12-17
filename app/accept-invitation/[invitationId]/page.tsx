@@ -5,7 +5,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Button } from "@/components/ui/button";
-import { db } from "@/db/drizzle";
+import { getDb } from "@/db/drizzle";
 import {
   invitation as invitationTable,
   member,
@@ -24,6 +24,7 @@ export const metadata: Metadata = {
 };
 
 async function getInvitation(id: string) {
+  const db = await getDb();
   const inv = await db
     .select()
     .from(invitationTable)
@@ -33,6 +34,7 @@ async function getInvitation(id: string) {
 }
 
 async function getOrganization(id: string) {
+  const db = await getDb();
   const orgs = await db
     .select()
     .from(organization)
@@ -142,6 +144,7 @@ export default async function AcceptInvitationPage({
     await acceptInvitationAsUser(invitationId);
   }
 
+  const db = await getDb();
   const existingUser = await db
     .select()
     .from(user)
@@ -199,6 +202,7 @@ async function acceptInvitationAsUser(invitationId: string) {
     throw new Error("Not authenticated");
   }
 
+  const db = await getDb();
   const invitationRecord = await db.query.invitation.findFirst({
     where: eq(invitationTable.id, invitationId),
   });

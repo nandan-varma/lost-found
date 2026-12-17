@@ -2,7 +2,7 @@
 
 import { randomUUID } from "node:crypto";
 import { and, desc, eq } from "drizzle-orm";
-import { db } from "@/db/drizzle";
+import { getDb } from "@/db/drizzle";
 import {
   type Claim,
   claim,
@@ -58,6 +58,7 @@ export async function getItems(
       conditions.push(eq(item.status, status));
     }
 
+    const db = await getDb();
     const items = await db.query.item.findMany({
       orderBy: desc(item.createdAt),
       where: and(...conditions),
@@ -90,6 +91,7 @@ export async function getItem(itemId: string): Promise<ItemDetailResult> {
       return null;
     }
 
+    const db = await getDb();
     const itemRecord = await db.query.item.findFirst({
       where: eq(item.id, itemId),
       with: {
@@ -206,6 +208,7 @@ export async function createItem(
     );
     uploadedKeys.push(...uploadedImages.map((image) => image.key));
 
+    const db = await getDb();
     const created = await db.transaction(async (tx) => {
       const [newItem] = await tx
         .insert(item)
@@ -267,6 +270,7 @@ export async function updateItemStatus(
       return { error: "Not authenticated", success: false };
     }
 
+    const db = await getDb();
     const itemRecord = await db.query.item.findFirst({
       where: eq(item.id, itemId),
     });
@@ -368,6 +372,7 @@ export async function claimItem(
       return { error: "Not authenticated", success: false };
     }
 
+    const db = await getDb();
     const itemRecord = await db.query.item.findFirst({
       where: eq(item.id, itemId),
     });
@@ -448,6 +453,7 @@ export async function deleteItem(itemId: string): Promise<ActionResult<null>> {
       return { error: "Not authenticated", success: false };
     }
 
+    const db = await getDb();
     const itemRecord = await db.query.item.findFirst({
       where: eq(item.id, itemId),
       with: {
