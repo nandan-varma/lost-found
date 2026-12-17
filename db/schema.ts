@@ -88,6 +88,7 @@ export const organization = pgTable("organization", {
   domain: text("domain").unique(),
   id: text("id").primaryKey(),
   logo: text("logo"),
+  metadata: text("metadata"),
   name: text("name").notNull(),
   slug: text("slug").notNull().unique(),
 });
