@@ -9,7 +9,7 @@ import { InviteMembers } from "@/components/invite-members";
 import MembersTable from "@/components/members-table";
 import { MembersTableSkeleton } from "@/components/skeletons";
 import { Button } from "@/components/ui/button";
-import { db } from "@/db/drizzle";
+import { getDb } from "@/db/drizzle";
 import { member } from "@/db/schema";
 import { getSession } from "@/lib/get-session";
 import { getOrganizationMembers } from "@/server/members";
@@ -78,6 +78,7 @@ export default async function MembersPage({ params }: { params: Params }) {
     redirect("/app");
   }
 
+  const db = await getDb();
   const [currentMember] = await Promise.all([
     db.query.member.findFirst({
       where: and(

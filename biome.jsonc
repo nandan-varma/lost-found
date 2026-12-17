@@ -16,6 +16,9 @@
   "files": {
     "includes": [
       "!public",
+      "!dist",
+      "!.vinext",
+      "!.cloudflare",
       "!components/ui",
       "!hooks/use-mobile.ts",
       "!lib/utils.ts",

@@ -4,7 +4,7 @@ import { randomUUID } from "node:crypto";
 import { and, eq, inArray } from "drizzle-orm";
 import { Resend } from "resend";
 import OrganizationInvitationEmail from "@/components/emails/organization-invitation";
-import { db } from "@/db/drizzle";
+import { getDb } from "@/db/drizzle";
 import type { Member, User } from "@/db/schema";
 import { invitation, member, organization, type Role, user } from "@/db/schema";
 import type { ActionResult } from "@/lib/action-response";
@@ -12,8 +12,6 @@ import { getEnv } from "@/lib/env";
 import { getSession } from "@/lib/get-session";
 import { logger } from "@/lib/logger";
 import { isOrgAdmin } from "./permissions";
-
-const resend = new Resend(getEnv("RESEND_API_KEY"));
 
 export const inviteMember = async (
   organizationId: string,
@@ -48,6 +46,7 @@ export const inviteMember = async (
       };
     }
 
+    const db = await getDb();
     const membership = await db.query.member.findFirst({
       where: and(
         eq(member.organizationId, organizationId),
@@ -126,10 +125,11 @@ export const inviteMember = async (
       status: "pending",
     });
 
-    const inviteLink = `${process.env.NEXT_PUBLIC_APP_URL}/accept-invitation/${invId}`;
+    const inviteLink = `${getEnv("APP_URL")}/accept-invitation/${invId}`;
+    const resend = new Resend(getEnv("RESEND_API_KEY"));
 
     const { data, error } = await resend.emails.send({
-      from: `${process.env.EMAIL_SENDER_NAME} <${process.env.EMAIL_SENDER_ADDRESS}>`,
+      from: `${getEnv("EMAIL_SENDER_NAME")} <${getEnv("EMAIL_SENDER_ADDRESS")}>`,
       react: OrganizationInvitationEmail({
         email: normalizedEmail,
         invitedByEmail: session.user.email || "",
@@ -187,6 +187,7 @@ export const removeMember = async (
       };
     }
 
+    const db = await getDb();
     const memberRecord = await db.query.member.findFirst({
       where: eq(member.id, memberId),
     });
@@ -286,6 +287,7 @@ export const getOrganizationMembers = async (
       return [];
     }
 
+    const db = await getDb();
     const members = await db.query.member.findMany({
       where: eq(member.organizationId, organizationId),
       with: {

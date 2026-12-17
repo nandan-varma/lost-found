@@ -1,7 +1,7 @@
 "use server";
 
 import { and, eq, ilike, inArray, not, or } from "drizzle-orm";
-import { db } from "@/db/drizzle";
+import { getDb } from "@/db/drizzle";
 import type { User } from "@/db/schema";
 import { member, user } from "@/db/schema";
 import { getSession } from "@/lib/get-session";
@@ -41,6 +41,8 @@ export const getUsers = async (
       logger.info("getUsers: not authorized", { organizationId, userId });
       return [];
     }
+
+    const db = await getDb();
 
     const session = await getSession();
     const requesterDomain = session?.user.email.split("@")[1]?.toLowerCase();
@@ -98,6 +100,8 @@ export const searchUsers = async (
       });
       return [];
     }
+
+    const db = await getDb();
 
     const session = await getSession();
     const requesterDomain = session?.user.email.split("@")[1]?.toLowerCase();

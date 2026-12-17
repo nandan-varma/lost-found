@@ -1,0 +1,6 @@
+# Fake local Worker secrets: copy to .dev.vars for pnpm dev:vinext / preview.
+BETTER_AUTH_SECRET="replace-with-a-random-secret"
+MICROSOFT_CLIENT_ID="replace-with-microsoft-client-id"
+MICROSOFT_CLIENT_SECRET="replace-with-microsoft-client-secret"
+MICROSOFT_TENANT_ID="replace-with-microsoft-tenant-id"
+RESEND_API_KEY="replace-with-resend-api-key"

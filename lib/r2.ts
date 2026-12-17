@@ -1,31 +1,9 @@
 import "server-only";
 
+import { env } from "cloudflare:workers";
 import { randomUUID } from "node:crypto";
-import {
-  DeleteObjectCommand,
-  PutObjectCommand,
-  S3Client,
-} from "@aws-sdk/client-s3";
 import { MAX_FILE_SIZE } from "./constants";
-import { getEnv } from "./env";
 import { logger } from "./logger";
-
-const R2_REGION = getEnv("R2_REGION");
-const R2_ENDPOINT = getEnv("R2_ENDPOINT");
-const R2_ACCESS_KEY_ID = getEnv("R2_ACCESS_KEY_ID");
-const R2_SECRET_ACCESS_KEY = getEnv("R2_SECRET_ACCESS_KEY");
-const R2_BUCKET_NAME = getEnv("R2_BUCKET_NAME");
-const R2_PUBLIC_URL = getEnv("R2_PUBLIC_URL");
-
-const client = new S3Client({
-  credentials: {
-    accessKeyId: R2_ACCESS_KEY_ID,
-    secretAccessKey: R2_SECRET_ACCESS_KEY,
-  },
-  endpoint: R2_ENDPOINT,
-  forcePathStyle: true,
-  region: R2_REGION,
-});
 
 export async function uploadFile(
   file: File,
@@ -71,16 +49,11 @@ export async function uploadFile(
     size: file.size,
   });
 
-  await client.send(
-    new PutObjectCommand({
-      Body: buffer,
-      Bucket: R2_BUCKET_NAME,
-      ContentType: file.type,
-      Key: key,
-    })
-  );
+  await env.IMAGES.put(key, buffer, {
+    httpMetadata: { contentType: file.type },
+  });
 
-  const url = `${R2_PUBLIC_URL}/${key}`;
+  const url = `${env.IMAGES_PUBLIC_URL}/${key}`;
 
   logger.info("uploadFile: success", { key, originalName, url });
 
@@ -90,12 +63,7 @@ export async function uploadFile(
 export async function deleteFile(key: string): Promise<void> {
   logger.info("deleteFile: deleting", { key });
 
-  await client.send(
-    new DeleteObjectCommand({
-      Bucket: R2_BUCKET_NAME,
-      Key: key,
-    })
-  );
+  await env.IMAGES.delete(key);
 
   logger.info("deleteFile: success", { key });
 }

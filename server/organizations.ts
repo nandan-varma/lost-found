@@ -4,11 +4,12 @@ import { randomUUID } from "node:crypto";
 import { and, desc, eq, inArray } from "drizzle-orm";
 import { headers } from "next/headers";
 import { cache } from "react";
-import { db } from "@/db/drizzle";
+import { getDb } from "@/db/drizzle";
 import type { Member, Organization, User } from "@/db/schema";
 import { member, organization } from "@/db/schema";
 import type { ActionResult } from "@/lib/action-response";
-import { auth } from "@/lib/auth";
+import { getAuth } from "@/lib/auth";
+import { getEnv } from "@/lib/env";
 import { getSession } from "@/lib/get-session";
 import { logger } from "@/lib/logger";
 import { createOrganizationSchema, domainSchema } from "@/lib/validations";
@@ -31,6 +32,7 @@ export async function getOrganizations(
     }
 
     const resolvedUserId = userId || session.user.id;
+    const db = await getDb();
 
     const members = await db.query.member.findMany({
       where: eq(member.userId, resolvedUserId),
@@ -72,6 +74,7 @@ export async function getActiveOrganization(
   }
 
   try {
+    const db = await getDb();
     const memberUser = await db.query.member.findFirst({
       orderBy: desc(member.createdAt),
       where: eq(member.userId, userId),
@@ -111,6 +114,7 @@ export async function getAllOrganizations(): Promise<Organization[]> {
       return [];
     }
 
+    const db = await getDb();
     const memberships = await db.query.member.findMany({
       where: eq(member.userId, session.user.id),
     });
@@ -163,6 +167,7 @@ export async function joinOrganization(
       userId: currentUser.id,
     });
 
+    const db = await getDb();
     const targetOrg = await db.query.organization.findFirst({
       where: eq(organization.id, orgId),
     });
@@ -234,7 +239,7 @@ export async function createOrganization(
   slug: string
 ): Promise<ActionResult<null>> {
   try {
-    if (process.env.FEATURE_FLAG_CREATE_ORGANIZATION !== "true") {
+    if (getEnv("FEATURE_FLAG_CREATE_ORGANIZATION") !== "true") {
       logger.warn("createOrganization: feature flag disabled", { name, slug });
       return {
         error: "Organization creation is disabled",
@@ -274,6 +279,8 @@ export async function createOrganization(
     }
 
     const domain = session.user.email.split("@")[1]?.toLowerCase();
+    const db = await getDb();
+    const auth = await getAuth();
 
     const org = await auth.api.createOrganization({
       body: { name: parsed.data.name, slug: parsed.data.slug },
@@ -309,6 +316,7 @@ export async function findOrgByDomain(
       return null;
     }
 
+    const db = await getDb();
     const normalizedDomain = domain.toLowerCase();
     const org = await db.query.organization.findFirst({
       where: eq(organization.domain, normalizedDomain),
@@ -332,6 +340,7 @@ export async function updateOrganizationDomain(
   }
 
   try {
+    const db = await getDb();
     logger.info("updateOrganizationDomain: attempt", { domain, orgId });
 
     const admin = await isOrgAdmin(orgId);
@@ -405,6 +414,7 @@ export const getOrganizationBySlug = cache(
     try {
       const session = await getSession();
       const resolvedUserId = userId || session?.user.id;
+      const db = await getDb();
 
       const organizationBySlug = await db.query.organization.findFirst({
         where: eq(organization.slug, slug),
