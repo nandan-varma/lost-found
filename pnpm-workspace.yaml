@@ -1,3 +1,6 @@
+packages:
+  - .
+
 allowBuilds:
   bufferutil: true
   esbuild: true
@@ -7,3 +10,5 @@ allowBuilds:
 # Remove once drizzle-kit drops @esbuild-kit
 overrides:
   esbuild: '>=0.28.1'
+  # Remove once vinext/@vercel/og/satori ships a patched fflate
+  fflate: '>=0.7.5 <0.8.0'
